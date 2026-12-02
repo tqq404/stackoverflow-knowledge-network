@@ -3,8 +3,6 @@
 **StackOverflow's [data-structures] tag, studied as an open classroom: who teaches whom, and
 at what level of Bloom's taxonomy.**
 
-COSC 329, Project 4 (one-person option).
-
 This project downloads every answered [data-structures] question posted from January 2018 to
 October 2026, using the official [Stack Exchange API](https://api.stackexchange.com/). It
 covers 12,199 questions and their answers, and then:
@@ -22,7 +20,6 @@ The full write-up is in **[`docs/report.md`](docs/report.md)**.
 
 ![Who answers whom: 20 users](results/figures/network_top20.png)
 
----
 
 ## Key findings
 
@@ -36,7 +33,6 @@ The full write-up is in **[`docs/report.md`](docs/report.md)**.
 | How accurate is the classifier? | 62% exact and 78% within one level on 40 held-out labelled questions. Matching verbs alone scores 22%. |
 | Do the busiest answerers take harder questions? | Slightly. 48% of their questions are at Analyzing or above, against 43% for everyone else (p < 0.001). But the number of answers a user gives doesn't predict level (ρ = −0.08). |
 
----
 
 ## How the pipeline works
 
@@ -82,8 +78,6 @@ Edges point **from the answerer to the asker**. That sets how each measure reads
 - **Authority score** is high for askers answered by strong hubs. Because of the edge
   direction this means a *well-served asker*, not an expert.
 
----
-
 ## Repository layout
 
 ```
@@ -114,7 +108,6 @@ docs/
 └── presentation_outline.md
 ```
 
----
 
 ## Running it
 
@@ -161,8 +154,6 @@ Copy `.env.example` to `.env` to change any of these. A blank value keeps the de
 
 To study another tag or period, change these and run
 `python -m knowledge_network.scripts.run_all --fetch`. A new tag also needs a new labelled sample.
-
----
 
 ## Limitations
 
