@@ -1,0 +1,47 @@
+# Runs the unit tests on every pull request into main and every push to main.
+# The tests use a small fake download, so no API key or network access is needed.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install requirements
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest
+        run: pytest
+
+      - name: Rebuild the results from the committed data
+        # Rebuilds every table and figure from the committed download.
+        run: python -m knowledge_network.scripts.run_all
+
+      - name: Fail if the committed results are out of date
+        # Only outputs that are pure counting: PNG bytes and HITS floats (eigenvector solver)
+        # can differ slightly between operating systems.
+        run: git diff --exit-code --stat -- data/processed results/tables/cleaning_summary.md results/tables/bloom_evaluation.md results/tables/bloom_levels.csv

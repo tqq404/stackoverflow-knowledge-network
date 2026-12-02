@@ -1,0 +1,11 @@
+user_id,display_name,role,questions_asked,answers_given,activity,in_degree,out_degree,in_degree_centrality,out_degree_centrality,hub,authority,in_degree_centrality_rank,out_degree_centrality_rank,hub_rank,authority_rank,in_largest_component,in_hits_block
+5459839,trincot,answerer,0,806,806,0,740,0.0,0.03935332907891938,0.3927842846778691,0.0,,1,1,,True,True
+5483526,Matt Timmermans,answers and asks,1,301,302,0,293,0.0,0.015581791108274835,0.02969192943042286,0.0,,2,2,,True,True
+1447675,Nina Scholz,answerer,0,102,102,0,94,0.0,0.00499893639651138,0.016962150393909293,0.0,,6,3,,True,True
+585411,btilly,answerer,0,93,93,0,91,0.0,0.0048393958732184635,0.01534257628355559,0.0,,7,4,,True,True
+9513184,Unmitigated,answerer,0,41,41,0,40,0.0,0.0021272069772388853,0.008686010834131376,0.0,,21,5,,True,True
+1566221,rici,answerer,0,18,18,0,17,0.0,0.0009040629653265263,0.008676071316746118,0.0,,78,6,,True,True
+2034787,גלעד ברקן,answerer,0,72,72,0,68,0.0,0.003616251861306105,0.007612923363814716,0.0,,10,7,,True,True
+9350720,Abhinav Mathur,answerer,0,51,51,0,50,0.0,0.0026590087215486065,0.007038432374193914,0.0,,14,8,,True,True
+6036428,jmrk,answerer,0,2,2,0,1,0.0,5.318017443097213e-05,0.006987584718286427,0.0,,1719,9,,True,True
+1243641,Scott Sauyet,answerer,0,59,59,0,58,0.0,0.0030844501169963834,0.005190586302728925,0.0,,12,10,,True,True
