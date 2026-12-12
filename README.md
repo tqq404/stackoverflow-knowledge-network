@@ -33,6 +33,20 @@ The full write-up is in **[`docs/report.md`](docs/report.md)**.
 | How accurate is the classifier? | 62% exact and 78% within one level on 40 held-out labelled questions. Matching verbs alone scores 22%. |
 | Do the busiest answerers take harder questions? | Slightly. 48% of their questions are at Analyzing or above, against 43% for everyone else (p < 0.001). But the number of answers a user gives doesn't predict level (ρ = −0.08). |
 
+## Assignment checklist
+
+| Requirement | Where it is |
+|---|---|
+| Extract data with the official Stack Exchange API, one tag, saved as CSV | `knowledge_network/services/stackexchange.py`, `data/processed/questions.csv`, `answers.csv`, `users.csv` |
+| Directed graph: users are nodes, edge from answerer to asker | `knowledge_network/services/graph.py` |
+| Node size = questioning and answering activity | `results/figures/network_top20.png` (size = asked + answered) |
+| Edge thickness = questions answered between the pair | `results/figures/network_top20.png` (width and label = count) |
+| Filter to about 20 nodes by frequency | `select_display_nodes` in `graph.py`: the 6 top answerers plus the askers they answer most |
+| In-degree centrality, out-degree centrality, hub and authority, explained | `results/tables/display_nodes_measures.md`, [`docs/report.md` §3](docs/report.md#3-centrality-and-hits) |
+| Each question at a Bloom's level, using the ACM verb table | `knowledge_network/services/bloom.py`, `data/processed/questions_bloom.csv`, [`docs/report.md` §4](docs/report.md#4-blooms-taxonomy) |
+| A separate edge per Bloom's level, thickness = frequency | `results/figures/bloom_network_multiedge.png` |
+| A separate graph for each Bloom's level | `results/figures/bloom_network_by_level.png` |
+
 
 ## How the pipeline works
 

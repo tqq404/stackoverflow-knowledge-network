@@ -1,38 +1,4 @@
-"""Classify each question at one Bloom's taxonomy level, using the ACM verb table.
-
-Verb table: "Bloom's for Computing" by the ACM CCECC
-(https://ccecc.acm.org/assessment/blooms-for-computing), copied from its one-page verb table.
-"Translate" is listed under both Understanding and Analyzing; it counts for both.
-
-Two rule sets, so the effect of the one refinement round can be measured:
-
-- `classify_v1` (baseline): count every ACM verb (any inflection) in the title and the
-  code-free body. The level with the most matches wins.
-- `classify_v2` (refined once, after checking v1 against the 60 development labels; the 40
-  test labels were scored only after the rules were frozen):
-  1. Where a verb appears matters: a title verb counts 2, a body verb 0.5. The title states
-     what the person wants; bodies are long and full of incidental verbs ("I used...").
-  2. Words that are often nouns in this tag ("linked list", "hash map", "data structure",
-     "test case", "Java programming") only count when used as a verb: the first word of the
-     title or body, right after a word like "how", "I" or "can", an -ing/-ed form right after
-     "am"/"is", or after "to" when "to" follows a word like "how", "want" or "trying"
-     ("how to list" counts, "list to map" does not).
-  3. Question phrases that carry the level but contain no table verb, such as "time
-     complexity" (Analyzing), "which data structure" (Evaluating), "how does ... work"
-     (Understanding), "segmentation fault" or "expected output" (debugging, which the ACM
-     table puts under Evaluating) and "you are given" (a problem that needs a new algorithm,
-     Creating). A phrase counts 3, doubled in the title; at most one phrase per level per text.
-
-After the test set was scored, two code reviews found bugs in v2 (noun -ing forms such as
-"programming" counted as verbs; "and", "to", "one", "first" and "is" let nouns through;
-overlapping phrases counted twice; "how does ... work" could span a whole body). They were
-fixed with no other tuning and both sets rescored; docs/report.md gives the scores before and
-after.
-
-Both: a tie goes to the higher level (a question is placed at the most demanding thing it
-asks), and a question with no match at all gets Applying, the most common level, flagged with
-`matched = False`.
-"""
+"""Classify each question at one Bloom's taxonomy level, using the ACM verb table."""
 
 from __future__ import annotations
 
@@ -81,7 +47,7 @@ ACM_VERBS: dict[str, list[str]] = {
     ],
 }
 
-# Irregular forms and spelling variants (British -ise, past tenses) of table verbs.
+# Irregular and British spellings.
 IRREGULAR = {
     "find": ["found"], "make": ["made"], "write": ["wrote", "written"],
     "choose": ["chose", "chosen"], "build": ["built"], "prove": ["proven"],
@@ -100,10 +66,10 @@ IRREGULAR = {
     "hypothesize": ["hypothesise", "hypothesised", "hypothesising"],
     "model": ["modelled", "modelling"], "label": ["labelled", "labelling"],
 }
-# One-syllable-stressed verbs that double the last consonant: map -> mapped, mapping.
+# map -> mapped, mapping
 DOUBLE_FINAL = {"map", "plan", "debug", "program", "admit", "label", "model"}
 
-# Verbs that are also everyday nouns or adjectives in data-structures questions.
+# Verbs that are usually nouns here ("linked list", "hash map").
 NOUN_LIKE = {
     "list", "map", "graph", "structure", "model", "program", "code", "select", "store",
     "update", "test", "trace", "name", "label", "train", "document", "use", "design", "plan",
@@ -111,25 +77,20 @@ NOUN_LIKE = {
     "reference", "state", "outline", "monitor", "diagram", "find", "backup", "duplicate",
     "attribute", "secure", "make", "build", "compile",
 }
-# -ing/-ed forms that are usually nouns or adjectives here ("Java programming question",
-# "a hash mapping", "unit testing", "structured data"). Like NOUN_LIKE base forms, they only
-# count after a verb cue ("I am mapping", "how to programming" does not occur).
+# -ing/-ed forms that are usually nouns here ("Java programming").
 NOUN_LIKE_FORMS = {
     "programming", "mapping", "testing", "coding", "scheduling", "modeling", "modelling",
     "labeling", "labelling", "structured", "structuring", "listing", "graphing", "planning",
     "scripting", "designing", "monitoring", "documenting", "tracing",
 }
-# Words after which a NOUN_LIKE word is read as a verb ("how do I store").
 VERB_CUES = {
     "how", "i", "we", "you", "can", "could", "should", "would", "will", "shall", "must",
     "do", "does", "did", "please", "not", "cannot", "can't", "don't", "doesn't", "let's",
     "lets", "also", "just", "help", "they", "efficiently", "quickly", "properly",
     "correctly",
 }
-# Forms of "be" mark a verb only before -ing/-ed forms ("I am mapping", "it is structured"),
-# never before a base noun ("Is list faster than array?").
 BE_CUES = {"am", "is", "are", "was", "were", "be", "been", "i'm", "we're", "it's"}
-# "to" is a verb cue only after these words: "how to list" yes, "convert list to map" no.
+# "how to list" counts, "convert list to map" does not.
 TO_CUES = {
     "how", "want", "wants", "wanted", "need", "needs", "needed", "trying", "try", "tried",
     "able", "way", "going", "like", "possible", "have", "has", "had", "used", "use", "where",
@@ -139,7 +100,7 @@ TO_CUES = {
 
 def inflections(verb: str) -> set[str]:
     """Base form plus -s, -ed and -ing forms, with simple English spelling rules."""
-    if " " in verb:  # "carry out" -> "carries out", "carried out", "carrying out"
+    if " " in verb:
         head, tail = verb.split(" ", 1)
         return {f"{form} {tail}" for form in inflections(head)}
     forms = {verb}
@@ -154,7 +115,7 @@ def inflections(verb: str) -> set[str]:
     else:
         forms |= {verb + "s", verb + "ed", verb + "ing"}
     irregular = IRREGULAR.get(verb, [])
-    if verb in {"find", "make", "build"}:  # "finded", "maked", "builded" are not words
+    if verb in {"find", "make", "build"}:
         forms.discard(verb + "ed")
     forms.update(irregular)
     return forms
@@ -164,8 +125,6 @@ def inflections(verb: str) -> set[str]:
 class VerbForm:
     base: str
     levels: tuple[str, ...]
-    # True when this exact word is often a noun here: a NOUN_LIKE verb's base or -s form
-    # ("list", "lists"), or a form in NOUN_LIKE_FORMS ("programming").
     needs_cue: bool
 
 
@@ -187,7 +146,7 @@ def _build_lexicon() -> tuple[dict[str, VerbForm], dict[str, VerbForm]]:
 LEXICON, PHRASAL = _build_lexicon()
 TOKEN_RE = re.compile(r"[a-z]+(?:'[a-z]+)?")
 
-# Refinement (v2): phrases that signal a level without using a table verb.
+# v2: phrases that signal a level without a table verb.
 PHRASES: dict[str, list[str]] = {
     "Remembering": [
         r"\bis there (?:a|an|any) (?:built-?in|standard|library|existing|name|term|known)\b",
@@ -220,7 +179,6 @@ PHRASES: dict[str, list[str]] = {
         r"\bsegfault\b", r"\bnot working\b", r"\bdoesn't work\b", r"\bdoes not work\b",
         r"\bisn't working\b", r"\bwrong\b", r"\bbug\b", r"\bfix\b", r"\bcrash", r"\bcorrect\b",
         r"\bpros and cons\b", r"\btrade-?offs?\b", r"\bis it (?:ok|okay|good|bad|a good idea)\b",
-        # Added in the refinement round (dev-set errors): debugging and choosing cues.
         r"\bexpected output\b", r"\binstead of\b", r"\bunexpected", r"\btime limit\b",
         r"\bwarning\b", r"\bwhat(?:'s| is) wrong\b", r"\bwent wrong\b", r"\bfail(?:s|ing|ed)?\b",
         r"\bnot (?:returning|printing|getting|giving)\b", r"\bincompatible\b",
@@ -233,7 +191,6 @@ PHRASES: dict[str, list[str]] = {
         r"\bcome up with\b", r"\bfrom scratch\b", r"\bcustom data structure\b",
         r"\bmy own (?:data structure|implementation|class)\b",
         r"\bnew data structure\b",
-        # Added in the refinement round: problem statements that ask for a new algorithm.
         r"\byou are given\b", r"\bthe task is to\b",
         r"\bgiven an? (?:array|graph|tree|string|list|matrix)\b",
     ],
@@ -311,8 +268,7 @@ def classify_v2(title: str, body: str, title_weight: float = 2.0, body_weight: f
                 scores[level] += verb_weight
             evidence.append(word)
         lowered = (text or "").lower()
-        # At most one phrase per level per text, so overlapping patterns ("most efficient"
-        # and "efficient") don't count the same words twice.
+        # At most one phrase per level per text.
         for level, patterns in COMPILED_PHRASES.items():
             for pattern in patterns:
                 found = pattern.search(lowered)

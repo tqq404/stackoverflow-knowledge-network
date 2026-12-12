@@ -1,8 +1,4 @@
-"""Project settings: the tag, the date range, file paths and the optional API key.
-
-Values can be overridden with environment variables or a `.env` file at the repo root
-(see `.env.example`). Blank values count as unset, so the defaults below apply.
-"""
+"""Project settings: the tag, the date range, file paths and the optional API key."""
 
 from __future__ import annotations
 
@@ -11,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-try:  # python-dotenv is optional: without it, only real environment variables are read.
+try:
     from dotenv import load_dotenv
 except ImportError:  # pragma: no cover
     load_dotenv = None
@@ -33,16 +29,11 @@ def _utc(day: str) -> datetime:
 
 @dataclass(frozen=True)
 class Settings:
-    # The Stack Overflow tag we study. Chosen in Week 8 over python and java (see docs/report.md).
     tag: str = field(default_factory=lambda: _env("SO_TAG", "data-structures"))
-    # First and last day of question creation dates, both included (UTC).
     from_date: datetime = field(default_factory=lambda: _utc(_env("SO_FROM_DATE", "2018-01-01")))
     to_date: datetime = field(default_factory=lambda: _utc(_env("SO_TO_DATE", "2026-10-31")))
-    # Optional Stack Apps key: raises the daily quota from 300 to 10,000 requests.
     api_key: str = field(default_factory=lambda: _env("STACK_API_KEY", ""))
-    # How many nodes the readable graph keeps.
     display_nodes: int = int(_env("DISPLAY_NODES", "20"))
-    # Seed for every random choice (label sample, layouts), so reruns give the same output.
     seed: int = int(_env("SEED", "329"))
 
     data_dir: Path = REPO_ROOT / "data"

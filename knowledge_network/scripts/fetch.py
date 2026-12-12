@@ -1,10 +1,4 @@
-"""Step 1: download every answered question in the tag and date range.
-
-    python -m knowledge_network.scripts.fetch
-
-Writes data/raw/<tag>_questions.jsonl (one question per line, answers embedded). Uses about
-150 API requests; without STACK_API_KEY the daily quota is 300.
-"""
+"""Step 1: download every answered question in the tag and date range."""
 
 from __future__ import annotations
 

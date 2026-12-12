@@ -1,16 +1,4 @@
-"""Step 3: build the answer network, compute the measures and draw the ~20-node graph.
-
-    python -m knowledge_network.scripts.network
-
-Writes:
-- results/figures/network_top20.png
-- results/tables/graph_summary.md            full-graph statistics
-- results/tables/display_nodes_measures.csv  measures for the drawn nodes (computed on the full graph)
-- results/tables/display_nodes_measures.md   the same as a Markdown table
-- results/tables/top_hubs.csv, top_authorities.csv   top 10 of the full graph
-- results/tables/all_user_measures.csv       every user
-- results/display_layout.json                drawn nodes and their positions (reused by Bloom's figures)
-"""
+"""Step 3: build the answer network, compute the measures and draw the ~20-node graph."""
 
 from __future__ import annotations
 

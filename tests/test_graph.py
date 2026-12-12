@@ -19,8 +19,7 @@ def test_edges_point_from_answerer_to_asker(raw_questions):
 
 
 def star_graph():
-    """Answerer 1 answers 10 (twice), 11, 12, 13; answerer 2 answers 20 and 10.
-    A separate pair 30 -> 31 forms a second component."""
+    """Answerer 1 answers 10 (twice), 11, 12, 13; answerer 2 answers 20 and 10."""
     users = pd.DataFrame({
         "user_id": [1, 2, 10, 11, 12, 13, 20, 30, 31],
         "display_name": list("ABCDEFGHI"),
@@ -64,7 +63,6 @@ def test_measures_follow_edge_direction():
 
 def test_zero_scores_have_no_rank():
     m = node_measures(star_graph()).set_index("user_id")
-    # 30 -> 31 is outside the main component: HITS gives it exactly 0 and no rank.
     assert m.loc[30, "hub"] == 0 and pd.isna(m.loc[30, "hub_rank"])
     assert not m.loc[30, "in_largest_component"] and m.loc[1, "in_largest_component"]
     assert m.loc[1, "hub_rank"] == 1

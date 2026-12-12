@@ -69,7 +69,6 @@ def test_how_does_work_stays_in_one_sentence():
 
 
 def test_ties_go_to_the_higher_level():
-    # "explain" (Understanding) and "compare" (Analyzing), one each.
     assert classify_v1("explain compare", "").level == "Analyzing"
 
 

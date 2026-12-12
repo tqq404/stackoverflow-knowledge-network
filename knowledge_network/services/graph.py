@@ -1,12 +1,4 @@
-"""Build the answer network and pick the ~20 nodes we draw.
-
-Nodes are users. A directed edge u -> v means u answered at least one of v's questions; its
-`weight` is how many of v's questions u answered. After cleaning, each (answerer, question) pair
-appears once, so counting answers counts questions.
-
-Node attribute `activity` = questions asked + answers given (in the cleaned data). It sets the
-drawn node size.
-"""
+"""Build the answer network and pick the ~20 nodes we draw."""
 
 from __future__ import annotations
 
@@ -28,16 +20,7 @@ def build_graph(answers: pd.DataFrame, users: pd.DataFrame) -> nx.DiGraph:
 
 def select_display_nodes(graph: nx.DiGraph, n_nodes: int = 20,
                          n_answerers: int = 6) -> list[int]:
-    """Top answerers plus the askers they answer most, about `n_nodes` in all.
-
-    Why not just the 20 most active users? In this tag they barely touch: the most active users
-    are answerers, and answerers rarely answer each other, so that graph has almost no edges.
-
-    1. Take the `n_answerers` users with the most answers given (ties: more activity, lower id).
-    2. Give each of them their most-answered asker, so every answerer has a visible edge.
-    3. Fill the remaining places with the askers who received the most answers from the chosen
-       answerers in total (ties: more activity, lower id).
-    """
+    """Top answerers plus the askers they answer most, about `n_nodes` in all."""
     if n_nodes <= 0:
         return []
     n_answerers = max(1, min(n_answerers, n_nodes))

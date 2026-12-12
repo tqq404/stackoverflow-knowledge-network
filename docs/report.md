@@ -96,22 +96,31 @@ All measures are computed on the **full** graph and then reported for the 20 dra
 - **Authority (HITS)** is high for askers who are answered by strong hubs. Because of the edge
   direction this means *well-served asker*, not *expert*.
 
-| User | Role | Asked | Answered | In-degree c. | Out-degree c. | Hub (rank) | Authority (rank) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| trincot | answerer | 0 | 806 | 0 | 0.0394 | 0.393 (1) | 0 |
-| Matt Timmermans | both | 1 | 301 | 0 | 0.0156 | 0.030 (2) | 0 |
-| Jim Mischel | answerer | 0 | 154 | 0 | 0.0080 | 5.9e-4 (190) | 0 |
-| Peter Seliger | answerer | 0 | 115 | 0 | 0.0059 | 7.8e-4 (136) | 0 |
-| templatetypedef | both | 5 | 105 | 5.3e-5 | 0.0055 | 0.0038 (21) | 0 |
-| Nina Scholz | answerer | 0 | 102 | 0 | 0.0050 | 0.017 (3) | 0 |
-| Lance Pollard | asker | 36 | 0 | 0.0016 | 0 | 0 | 0.0115 (1) |
-| Pravin Poudel | asker | 13 | 0 | 5.3e-4 | 0 | 0 | 0.0083 (2) |
-| Sougata Mukherjee | asker | 15 | 0 | 0.0010 | 0 | 0 | 0.0073 (3) |
-| Karina | asker | 10 | 0 | 3.2e-4 | 0 | 0 | 0.0071 (4) |
-| meallhour | asker | 14 | 0 | 0.0012 | 0 | 0 | 0.0037 (7) |
-| Geeklovenerds | asker | 10 | 0 | 5.9e-4 | 0 | 0 | 3.2e-5 (1,209) |
+All 20 drawn users. In-degree and out-degree are counts of distinct users; the centralities
+divide them by n − 1 = 18,804. Ranks are among all 18,805 users; a score of 0 has no rank (—).
 
-The other 8 drawn askers are in the full table.
+| User | Role | Asked | Answered | In-deg. | Out-deg. | In-degree c. | Out-degree c. | Hub (rank) | Authority (rank) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| trincot | answerer | 0 | 806 | 0 | 740 | 0 | 0.0394 | 0.3928 (1) | 0 (—) |
+| Matt Timmermans | both | 1 | 301 | 0 | 293 | 0 | 0.0156 | 0.0297 (2) | 0 (—) |
+| Jim Mischel | answerer | 0 | 154 | 0 | 150 | 0 | 0.0080 | 5.86e-4 (190) | 0 (—) |
+| Peter Seliger | answerer | 0 | 115 | 0 | 111 | 0 | 0.0059 | 7.78e-4 (136) | 0 (—) |
+| templatetypedef | both | 5 | 105 | 1 | 104 | 5.32e-5 | 0.0055 | 0.0038 (21) | 0 (—) |
+| Nina Scholz | answerer | 0 | 102 | 0 | 94 | 0 | 0.0050 | 0.0170 (3) | 0 (—) |
+| Rajat kashyap | both | 8 | 1 | 12 | 1 | 6.38e-4 | 5.32e-5 | 0 (—) | 0.0036 (8) |
+| Lance Pollard | asker | 36 | 0 | 31 | 0 | 0.0016 | 0 | 0 (—) | 0.0115 (1) |
+| Sougata Mukherjee | asker | 15 | 0 | 19 | 0 | 0.0010 | 0 | 0 (—) | 0.0073 (3) |
+| meallhour | asker | 14 | 0 | 22 | 0 | 0.0012 | 0 | 0 (—) | 0.0037 (7) |
+| tusharRawat | asker | 13 | 0 | 19 | 0 | 0.0010 | 0 | 0 (—) | 0.0017 (37) |
+| Pravin Poudel | asker | 13 | 0 | 10 | 0 | 5.32e-4 | 0 | 0 (—) | 0.0083 (2) |
+| Geeklovenerds | asker | 10 | 0 | 11 | 0 | 5.85e-4 | 0 | 0 (—) | 3.15e-5 (1,209) |
+| Karina | asker | 10 | 0 | 6 | 0 | 3.19e-4 | 0 | 0 (—) | 0.0071 (4) |
+| curiousengineer | asker | 8 | 0 | 5 | 0 | 2.66e-4 | 0 | 0 (—) | 0.0047 (6) |
+| yapkm01 | asker | 7 | 0 | 6 | 0 | 3.19e-4 | 0 | 0 (—) | 0.0036 (9) |
+| v_head | asker | 7 | 0 | 7 | 0 | 3.72e-4 | 0 | 0 (—) | 0.0047 (5) |
+| Sergino | asker | 4 | 0 | 11 | 0 | 5.85e-4 | 0 | 0 (—) | 8.30e-6 (1,860) |
+| user5711656 | asker | 4 | 0 | 15 | 0 | 7.98e-4 | 0 | 0 (—) | 1.66e-4 (745) |
+| Spyromancer | asker | 2 | 0 | 1 | 0 | 5.32e-5 | 0 | 0 (—) | 2.24e-5 (1,304) |
 
 **What the measures say.**
 
@@ -200,6 +209,18 @@ little conceptual explanation.
 Each edge u → v is split into one edge per level, with weight equal to the number of v's
 questions at that level that u answered. A pair's level weights add up to the plain edge's
 weight, which a unit test checks (`knowledge_network/services/bloom_graph.py`).
+
+**The full graph** (`results/tables/bloom_level_edges.csv`). Each level forms its own
+network; Applying and Evaluating carry most of the teaching:
+
+| Level | Level edges | Questions answered | Answerers | Askers |
+|---|---:|---:|---:|---:|
+| Remembering | 358 | 358 | 317 | 208 |
+| Understanding | 1,670 | 1,673 | 1,169 | 1,058 |
+| Applying | 7,658 | 7,712 | 4,815 | 4,556 |
+| Analyzing | 1,470 | 1,479 | 1,018 | 938 |
+| Evaluating | 5,054 | 5,085 | 3,140 | 3,146 |
+| Creating | 1,042 | 1,045 | 804 | 608 |
 
 **The 20 drawn users.** The 20 edges split into 41 level edges: Applying 15 (33 questions),
 Evaluating 11 (18), Analyzing 6 (11), Creating 5 (7), Understanding 3 (3) and

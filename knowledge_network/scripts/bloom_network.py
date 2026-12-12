@@ -1,17 +1,4 @@
-"""Step 5: split the answer network by Bloom's level and compare answerers.
-
-    python -m knowledge_network.scripts.bloom_network
-
-Needs the network step (for the drawn nodes and their positions) and the classify step.
-Writes:
-- results/figures/bloom_network_multiedge.png   one edge per (pair, level), all levels together
-- results/figures/bloom_network_by_level.png    one panel per level, same node positions
-- results/figures/bloom_answerer_profiles.png   level mix of the 15 top answerers
-- results/tables/bloom_display_edges.csv        every drawn (answerer, asker, level) edge
-- results/tables/bloom_level_edges.csv          per level: edges, questions, answerers, askers (full graph)
-- results/tables/bloom_answerer_profiles.csv    level shares, mean level, higher-order share
-- results/tables/bloom_top_vs_rest.md           top 15 answerers vs the rest, with tests
-"""
+"""Step 5: split the answer network by Bloom's level and compare answerers."""
 
 from __future__ import annotations
 

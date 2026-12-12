@@ -1,19 +1,4 @@
-"""Turn the raw API download into three tidy tables: questions, answers and users.
-
-Cleaning rules (decided in Week 8):
-1. Deleted accounts: a question or answer whose owner has no user_id, or whose user_type is
-   "does_not_exist", is dropped. Such a user can't be a node in the graph.
-2. Self-answers: an answer by the person who asked the question is dropped. It would be a
-   self-loop and says nothing about one user helping another.
-3. Repeat answers: if one user answered the same question more than once, only one answer is
-   kept (highest score, then earliest), so each (answerer, question) pair counts once.
-4. A question whose answers were all removed by rules 1 to 3 is kept (its asker still asked
-   it, which counts toward their activity) but adds no edge. Its `answers_kept` is 0, and the
-   Bloom's graph only uses questions with `answers_kept > 0`.
-
-Question bodies are stored as plain text with code removed (<pre> and <code> blocks), because
-the Bloom's classifier reads the words a person wrote, not their code.
-"""
+"""Turn the raw API download into three tidy tables: questions, answers and users."""
 
 from __future__ import annotations
 
@@ -87,8 +72,6 @@ def html_to_text(body_html: str) -> tuple[str, bool]:
     has_code = bool(code_nodes)
     for node in soup.find_all("pre"):
         node.decompose()
-    # Inline <code> (e.g. `arr[i]`) sits inside a sentence; replace it with a space so the
-    # words around it don't join together.
     for node in soup.find_all("code"):
         node.replace_with(" ")
     text = soup.get_text(" ")
@@ -161,14 +144,13 @@ def clean(raw_questions: Iterable[dict]) -> tuple[pd.DataFrame, pd.DataFrame, pd
     questions = pd.DataFrame(q_rows, columns=QUESTION_COLUMNS)
     answers = pd.DataFrame(a_rows, columns=ANSWER_COLUMNS)
 
-    # Rule 3: one answer per (question, answerer): best score, then earliest.
+    # One answer per (question, answerer): best score, then earliest.
     before = len(answers)
     answers = (answers.sort_values(["question_id", "answerer_id", "score", "creation_date"],
                                    ascending=[True, True, False, True])
                       .drop_duplicates(["question_id", "answerer_id"], keep="first"))
     report.repeat_answers = before - len(answers)
 
-    # Rule 4: count the answers each question kept (0 = no edge).
     kept = answers.groupby("question_id").size()
     questions["answers_kept"] = questions["question_id"].map(kept).fillna(0).astype(int)
     report.questions_without_kept_answers = int((questions["answers_kept"] == 0).sum())

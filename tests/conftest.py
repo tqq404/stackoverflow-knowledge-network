@@ -15,14 +15,7 @@ def answer(aid, qid, owner, score=0, accepted=False, created=1_600_000_000):
 
 @pytest.fixture
 def raw_questions():
-    """Five questions covering every cleaning rule.
-
-    q1: asker 1, answered by 2 and 3.             -> 2 answers kept
-    q2: asker 1, answered by 2 twice (repeat).     -> 1 kept (score 5)
-    q3: asker 4, self-answer + deleted answerer.   -> question kept, 0 answers
-    q4: deleted asker, answered by 2.              -> question and answer dropped
-    q5: asker 3 (an answerer too), answered by 2.  -> 1 kept
-    """
+    """Five questions covering every cleaning rule."""
     gone = {"display_name": "gone", "user_type": "does_not_exist"}
     return [
         {"question_id": 1, "title": "How do I reverse a linked list?",

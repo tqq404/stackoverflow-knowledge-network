@@ -1,13 +1,4 @@
-"""A small client for the Stack Exchange API v2.3.
-
-It pulls every question with at least one answer in a tag and date range, with the answers
-embedded, so one request returns up to 100 questions and all their answers.
-
-The API's rules it follows:
-- `backoff`: when a response carries it, wait that many seconds before the next request.
-- Deep paging: the date range is split into windows so no request goes past page 25.
-- Quota: 300 requests a day without a key, 10,000 with one. The remaining quota is logged.
-"""
+"""A small client for the Stack Exchange API v2.3."""
 
 from __future__ import annotations
 
@@ -28,7 +19,6 @@ SITE = "stackoverflow"
 PAGE_SIZE = 100
 MAX_PAGE = 25
 
-# Fields we ask for. `base=none` drops everything else, which keeps responses small.
 FILTER_FIELDS = [
     ".backoff", ".has_more", ".items", ".quota_max", ".quota_remaining", ".error_id",
     ".error_message", ".error_name", ".total",
@@ -68,13 +58,7 @@ class StackExchangeClient:
         self.requests_made = 0
 
     def get(self, path: str, retries: int = 3, **params) -> dict:
-        """One API request. Honours `backoff`, retries temporary failures, raises on the rest.
-
-        Temporary: a connection error or timeout, an HTTP 5xx or 429 reply, and the API errors
-        internal_error (500), throttle_violation (502, unless the daily quota is used up) and
-        temporarily_unavailable (503). Anything else (a 4xx, a bad parameter) raises at once.
-        Each retry waits the API's `backoff` if it sent one, else 5, 10, 20... seconds.
-        """
+        """One API request."""
         params.setdefault("site", SITE)
         if self.api_key:
             params["key"] = self.api_key
@@ -111,7 +95,6 @@ class StackExchangeClient:
         if "error_id" in payload:
             message = (f"{payload.get('error_name')} ({payload['error_id']}): "
                        f"{payload.get('error_message')}")
-            # A throttle with no quota left can't succeed by waiting a few seconds.
             if payload["error_id"] in TEMPORARY_ERRORS and self.quota_remaining != 0:
                 raise _Temporary(message, backoff)
             raise StackExchangeError(message)
@@ -119,7 +102,6 @@ class StackExchangeClient:
             raise _Temporary(f"HTTP {status}", backoff)
         if status >= 400:
             raise StackExchangeError(f"HTTP {status}")
-        # Be polite between requests even without a backoff: well under 30 requests a second.
         self._wait_until = time.monotonic() + max(backoff, 0.1)
         return payload
 
@@ -163,11 +145,7 @@ def month_windows(start: datetime, end: datetime, months: int) -> list[tuple[dat
 
 def fetch_to_jsonl(client: StackExchangeClient, tag: str, start: datetime, end: datetime,
                    out_path: Path, window_months: int = 3) -> int:
-    """Download every answered question into a JSON-lines file. Returns the question count.
-
-    Writes to a temporary file and renames it at the end, so a failed run never leaves a
-    half-written file that looks complete.
-    """
+    """Download every answered question into a JSON-lines file."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_path.with_name(out_path.name + ".partial")
     filter_id = client.create_filter()
@@ -178,7 +156,7 @@ def fetch_to_jsonl(client: StackExchangeClient, tag: str, start: datetime, end: 
             before = len(seen)
             for question in client.answered_questions(tag, w_start, w_end, filter_id):
                 qid = question["question_id"]
-                if qid in seen:  # windows don't overlap, but be safe
+                if qid in seen:
                     continue
                 seen.add(qid)
                 fh.write(json.dumps(question, ensure_ascii=False) + "\n")

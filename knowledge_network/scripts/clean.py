@@ -1,10 +1,4 @@
-"""Step 2: clean the raw download into questions.csv, answers.csv and users.csv.
-
-    python -m knowledge_network.scripts.clean
-
-The rules are in knowledge_network/services/cleaning.py. Also writes
-results/tables/cleaning_summary.md with how many rows each rule removed.
-"""
+"""Step 2: clean the raw download into questions.csv, answers.csv and users.csv."""
 
 from __future__ import annotations
 

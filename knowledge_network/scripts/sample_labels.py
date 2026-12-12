@@ -1,15 +1,4 @@
-"""Step 4a: draw the random sample of questions to label by hand.
-
-    python -m knowledge_network.scripts.sample_labels [--n 100] [--dev 60]
-
-Writes data/labels/sample_to_label.csv with an empty `label` column. Fill it with one of
-Remembering, Understanding, Applying, Analyzing, Evaluating, Creating (rules in
-docs/labeling_guide.md) and save it as data/labels/hand_labels.csv.
-
-The first `--dev` rows are the development set (used once to refine the rules); the rest are
-the test set, never looked at while writing rules, so the test score is honest.
-It writes a separate file, so the existing hand_labels.csv is never touched.
-"""
+"""Step 4a: draw the random sample of questions to label by hand."""
 
 from __future__ import annotations
 

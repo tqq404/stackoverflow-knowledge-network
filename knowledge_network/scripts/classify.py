@@ -1,14 +1,4 @@
-"""Step 4b: classify every question at a Bloom's level and score the rules on the hand labels.
-
-    python -m knowledge_network.scripts.classify
-
-Writes:
-- data/processed/questions_bloom.csv  question_id, bloom_v1, bloom_v2 (final), matched, evidence
-- results/tables/bloom_evaluation.md  accuracy of v1 and v2 on the dev and test labels,
-                                      and the v2 test confusion matrix
-- results/tables/bloom_levels.csv     questions per level (v2)
-- results/figures/bloom_levels.png
-"""
+"""Step 4b: classify every question at a Bloom's level and score the rules on the hand labels."""
 
 from __future__ import annotations
 

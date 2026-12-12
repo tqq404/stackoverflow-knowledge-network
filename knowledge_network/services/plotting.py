@@ -1,12 +1,4 @@
-"""Figures for the report and the presentation (matplotlib, saved as PNG).
-
-Encodings used in every network figure:
-- Node size: activity (questions asked + answers given), area grows with the square root so
-  one very active user doesn't hide everyone else. The legend shows three reference sizes.
-- Node colour: role in the cleaned data (answers only, asks only, or both).
-- Edge: arrow from answerer to asker; width = number of questions answered.
-- Bloom's figures reuse the same node positions, so a user is in the same place everywhere.
-"""
+"""Figures for the report and the presentation (matplotlib, saved as PNG)."""
 
 from __future__ import annotations
 
@@ -27,7 +19,6 @@ TEXT = "#0b0b0b"
 TEXT_SECONDARY = "#52514e"
 SURFACE = "#fcfcfb"
 FADED = "#d9d8d4"
-# Categorical palette (validated reference palette, light mode), fixed order.
 ROLE_COLORS = {"answerer": "#2a78d6", "asker": "#eb6834", "answers and asks": "#1baf7a"}
 LEVEL_COLORS = dict(zip(LEVELS, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4",
                                  "#6250d6"]))
@@ -49,16 +40,7 @@ def size_for(activity: int, max_activity: int) -> float:
 
 
 def layout(graph: nx.DiGraph, seed: int = 0) -> dict:
-    """Fixed, readable positions for the display graph: a radial tree.
-
-    The drawn graph is almost a set of stars (each asker is answered by one top answerer), so
-    a force layout piles the askers on top of their answerer. Instead:
-    - each user who answered someone in the graph gets a sector of the circle, sized by how
-      many askers belong to them, and sits on an inner ring at the sector's centre;
-    - every other user sits on an outer ring inside the sector of the answerer who answered
-      them most (ties: the answerer with more answers overall).
-    `seed` only rotates the picture, so reruns are identical.
-    """
+    """Fixed, readable positions for the display graph: a radial tree."""
     answerers = sorted((n for n in graph if graph.out_degree(n) > 0),
                        key=lambda n: (-graph.nodes[n].get("answers_given", 0), n))
     if not answerers:
@@ -116,8 +98,6 @@ def _size_legend(ax, max_activity: int, values: list[int]):
     handles = [Line2D([], [], marker="o", linestyle="", markersize=math.sqrt(size_for(v, max_activity)),
                       markerfacecolor="none", markeredgecolor=TEXT_SECONDARY, label=f"{v}")
                for v in values]
-    # Row spacing is in font-size units; it must exceed the largest circle's diameter
-    # (in points) divided by the font size, or the circles overlap.
     biggest = max((math.sqrt(size_for(v, max_activity)) for v in values), default=10)
     return ax.legend(handles=handles, title="Activity (asked + answered)", loc="lower left",
                      bbox_to_anchor=(1.0, 0.0), frameon=False,
@@ -149,7 +129,6 @@ def draw_network(graph: nx.DiGraph, pos: dict, path: Path, title: str, subtitle:
                            connectionstyle="arc3,rad=0.08")
     nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=sizes, node_color=colors,
                            edgecolors=SURFACE, linewidths=2)
-    # Number on edges with weight > 1 only (selective labels).
     heavy = {(u, v): d["weight"] for u, v, d in graph.edges(data=True) if d["weight"] > 1}
     if heavy:
         nx.draw_networkx_edge_labels(graph, pos, edge_labels=heavy, ax=ax, font_size=8,
@@ -167,7 +146,6 @@ def draw_network(graph: nx.DiGraph, pos: dict, path: Path, title: str, subtitle:
                       loc="center left", bbox_to_anchor=(1.0, 0.62), frameon=False, fontsize=8,
                       title_fontsize=9)
     fig.tight_layout()
-    # Legends added with add_artist are not counted by bbox_inches="tight" unless listed.
     fig.savefig(path, dpi=160, facecolor=SURFACE, bbox_inches="tight",
                 bbox_extra_artists=[first, second, third])
     plt.close(fig)
@@ -272,10 +250,7 @@ def draw_level_bars(counts: dict[str, int], path: Path, title: str) -> None:
 
 
 def draw_answerer_profiles(shares, path: Path, title: str) -> None:
-    """100% stacked bars: the mix of Bloom's levels each top answerer answered.
-
-    `shares` is a DataFrame indexed by answerer name with one column per level (fractions).
-    """
+    """100% stacked bars: the mix of Bloom's levels each top answerer answered."""
     fig, ax = plt.subplots(figsize=(10, 0.45 * len(shares) + 1.8), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
     left = [0.0] * len(shares)

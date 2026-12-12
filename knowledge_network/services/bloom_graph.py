@@ -1,10 +1,4 @@
-"""The Bloom's version of the answer network, and who answers which levels.
-
-In the plain graph, u -> v has weight = questions of v that u answered. Here that edge is split
-by the Bloom's level of each question: one edge per (u, v, level), keyed by the level, with
-weight = how many of those questions were at that level. The weights of a pair's level edges
-add up to the plain edge's weight.
-"""
+"""The Bloom's version of the answer network, and who answers which levels."""
 
 from __future__ import annotations
 
@@ -56,11 +50,7 @@ def level_edge_summary(multi: nx.MultiDiGraph) -> pd.DataFrame:
 
 def answerer_profiles(answers_levels: pd.DataFrame, users: pd.DataFrame,
                       top_n: int = 15) -> pd.DataFrame:
-    """Level mix of the `top_n` answerers by answers given.
-
-    `mean_level` puts the levels on a 1-6 scale (Remembering = 1 ... Creating = 6) and averages
-    over a user's answered questions. `higher_order_share` is the share at Analyzing or above.
-    """
+    """Level mix of the `top_n` answerers by answers given."""
     top = users.sort_values(["answers_given", "user_id"], ascending=[False, True]).head(top_n)
     names = dict(zip(users["user_id"], users["display_name"]))
     part = answers_levels[answers_levels["answerer_id"].isin(top["user_id"])]
@@ -80,13 +70,7 @@ def answerer_profiles(answers_levels: pd.DataFrame, users: pd.DataFrame,
 
 def top_vs_rest(answers_levels: pd.DataFrame, users: pd.DataFrame, top_n: int = 15,
                 min_answers: int = 10) -> dict:
-    """Do the busiest answerers take harder questions than everyone else?
-
-    Compares the answers of the `top_n` answerers with all other answers (mean level and
-    share at Analyzing or above, with a chi-square test on that share), and gives the Spearman
-    correlation between how many answers a user gave and their mean level, over users with at
-    least `min_answers` answers.
-    """
+    """Do the busiest answerers take harder questions than everyone else?"""
     from scipy.stats import chi2_contingency, spearmanr
 
     top = set(users.sort_values(["answers_given", "user_id"], ascending=[False, True])
