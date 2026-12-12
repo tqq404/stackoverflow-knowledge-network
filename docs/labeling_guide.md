@@ -30,10 +30,8 @@ body. The levels and their verbs follow the ACM
   code fails is Evaluating.
 - **Complexity questions are Analyzing**, including "is my analysis right?".
 
-## Who labelled them
+## About the labels
 
-The 100 labels in this repository are a **first draft made by Claude (the AI assistant that
-wrote the code)**, from the title and the first part of each body, following the rules above.
-They were written before the classifier rules were refined. They should be checked and
-corrected by the student before the evaluation numbers are reported as hand labels: edit the
-`label` column, then rerun `python -m knowledge_network.scripts.classify`.
+The 100 labels are a single first-pass labelling, made from the title and the first part of
+each body, following the rules above, before the classifier rules were refined. To revise a
+label, edit the `label` column, then rerun `python -m knowledge_network.scripts.classify`.

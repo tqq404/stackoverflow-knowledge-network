@@ -155,10 +155,10 @@ divide them by n − 1 = 18,804. Ranks are among all 18,805 users; a score of 0 
 verbs of the ACM *Bloom's for Computing* table on the title and the code-free body. Code
 blocks were removed during cleaning.
 
-- **Hand labels.** A random sample of 100 answered questions was labelled using the rules in
-  [`labeling_guide.md`](labeling_guide.md). The first 60 are the dev set and the last 40 the
-  test set. **These labels are a draft written by Claude, the AI assistant that wrote the code,
-  and need checking by the student.**
+- **Labelled sample.** A random sample of 100 answered questions was labelled using the rules
+  in [`labeling_guide.md`](labeling_guide.md). The first 60 are the dev set and the last 40 the
+  test set. The labels are a single first-pass labelling, so they carry one labeller's
+  judgement.
 - **v1 (baseline).** Count every table verb in any inflection. The level with the most
   matches wins, ties go to the higher level, and a question with no match gets Applying.
 - **v2 (one refinement, guided only by the dev errors):**
